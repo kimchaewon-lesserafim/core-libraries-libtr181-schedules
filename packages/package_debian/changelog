@@ -1,3 +1,9 @@
+libtr181-schedules (0.1.0) unstable; urgency=medium
+
+  *  [tr181-schedules] Create library for managing subscriptions
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 25 Apr 2024 11:24:26 +0000
+
 libtr181-schedules (0.0.0) unstable; urgency=medium
 
   * Initial release

@@ -8,3 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.0 - 2024-04-25(11:24:25 +0000)
+
+### New
+
+-  [tr181-schedules] Create library for managing subscriptions
+
