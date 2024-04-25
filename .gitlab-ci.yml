@@ -1,0 +1,14 @@
+variables:
+  PC_PACKAGE_DEPS: libamxc libamxp libamxd libamxo libamxb
+  TEST_DEPS: "libamxut amxb-dummy"
+  BUILD_TARGET: libtr181-schedules
+  PC_RUN_TEST: "on"
+  PC_AUTO_OPENSOURCE: "off"
+
+include:
+  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
+# BEGIN-INTERNAL
+  - project: 'ambiorix/ambiorix'
+    ref: master
+    file: '/yml_templates/gitlab_ci_cd/.sofa-pipeline.yml'
+# END-INTERNAL

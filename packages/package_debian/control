@@ -1,0 +1,10 @@
+Source: libtr181-schedules
+Section: devel
+Priority: optional
+Maintainer: Softathome <support.opensource@softathome.com>
+
+Package: libtr181-schedules
+Architecture: amd64
+Depends: ${shlibs:Depends}
+Description: Library to easily subscribe on scheduler events
+
