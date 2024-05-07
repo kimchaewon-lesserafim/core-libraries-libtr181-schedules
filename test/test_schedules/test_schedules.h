@@ -63,7 +63,8 @@
 #ifndef __TEST_SCHEDULES_H__
 #define __TEST_SCHEDULES_H__
 
-int test_setup(void** state);
+int test_setup_regular(void** state);
+int test_setup_no_dm(void** state);
 int test_teardown(void** state);
 
 void test_existing_object(void** state);
@@ -72,5 +73,7 @@ void test_overlap(void** state);
 void test_adjacent(void** state);
 void test_csv_paths(void** state);
 void test_disable_schedules(void** state);
+void test_invalid_schedules(void** state);
+void test_no_datamodel(void** state);
 
 #endif // __TEST_SCHEDULES_H__

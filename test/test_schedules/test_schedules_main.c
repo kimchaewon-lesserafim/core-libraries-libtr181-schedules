@@ -68,13 +68,30 @@
 #include "test_schedules.h"
 
 int main(void) {
-    const struct CMUnitTest tests[] = {
+    int retval = -1;
+
+    const struct CMUnitTest regular_tests[] = {
         cmocka_unit_test(test_existing_object),
         cmocka_unit_test(test_new_object),
         cmocka_unit_test(test_overlap),
         cmocka_unit_test(test_adjacent),
         cmocka_unit_test(test_csv_paths),
         cmocka_unit_test(test_disable_schedules),
+        cmocka_unit_test(test_invalid_schedules)
     };
-    return cmocka_run_group_tests(tests, test_setup, test_teardown);
+
+    const struct CMUnitTest no_dm_tests[] = {
+        cmocka_unit_test(test_no_datamodel),
+        cmocka_unit_test(test_invalid_schedules)
+    };
+
+    retval = cmocka_run_group_tests(regular_tests,
+                                    test_setup_regular,
+                                    test_teardown);
+
+    retval |= cmocka_run_group_tests(no_dm_tests,
+                                     test_setup_no_dm,
+                                     test_teardown);
+    return retval;
+
 }

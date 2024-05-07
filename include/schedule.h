@@ -75,6 +75,10 @@ extern "C"
    @brief
    The Schedule API consists of a small set of functions to easily manage one or more Schedule objects.
 
+   @warning
+   It is up to the user of this library to make sure that the Schedules datamodel is available.
+   When using this library without the DM, each @ref schedule_open call will return NULL.
+
    @details
    This library can be used to track and get updates on Schedule status updates.
    Instead of having to get the initial status and/or subscribe on a Schedules.Schedule object this library makes this task a lot easier.
@@ -144,6 +148,7 @@ void schedule_cleanup(void);
 /**
    @brief
    Open a schedule to get the current status of one or more Schedule objects and get notified whenever that status changes.
+   @warning When the Schedules datamodel is not present all schedule_open calls will return NULL.
 
    @param path A comma-separated list of strings. Each list item MUST be the Path Name of a row in the Schedules.Schedule. datamodel.
                Cannot be empty.

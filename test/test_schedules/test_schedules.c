@@ -133,12 +133,22 @@ static void status_update(schedule_status_t new_status, void* userdata) {
     check_expected(userdata);
 }
 
-int test_setup(void** state) {
+static int test_setup(void** state, bool load_odl) {
     amxut_bus_setup(state);
-    test_setup_parse_odl(DUMMY_TEST_ODL);
+    if(load_odl) {
+        test_setup_parse_odl(DUMMY_TEST_ODL);
+    }
     schedule_initialize();
 
     return 0;
+}
+
+int test_setup_regular(void** state) {
+    return test_setup(state, true);
+}
+
+int test_setup_no_dm(void** state) {
+    return test_setup(state, false);
 }
 
 int test_teardown(void** state) {
@@ -443,6 +453,24 @@ void test_disable_schedules(UNUSED void** state) {
     set_status(item4, "StackDisabled");
     set_status(item6, "StackDisabled");
     amxut_bus_handle_events();
+
+    schedule_close(&scheduler);
+    amxut_bus_handle_events();
+}
+
+void test_invalid_schedules(UNUSED void** state) {
+    schedule_t* scheduler = NULL;
+    scheduler = schedule_open("Schedules.Schedule.100", status_update, NULL);
+    assert_null(scheduler);
+
+    schedule_close(&scheduler);
+    amxut_bus_handle_events();
+}
+
+void test_no_datamodel(UNUSED void** state) {
+    schedule_t* scheduler = NULL;
+    scheduler = schedule_open("Schedules.Schedule.1", status_update, NULL);
+    assert_null(scheduler);
 
     schedule_close(&scheduler);
     amxut_bus_handle_events();

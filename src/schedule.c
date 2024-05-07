@@ -141,10 +141,11 @@ exit:
 }
 
 
-static void set_schedule_objects(schedule_t* schedule, const char* csv_path) {
+static bool set_schedule_objects(schedule_t* schedule, const char* csv_path) {
     SAH_TRACEZ_IN(ME);
     amxc_var_t paths;
     amxc_var_t lpaths;
+    bool ret = false;
 
     amxc_var_init(&paths);
     amxc_var_init(&lpaths);
@@ -164,13 +165,16 @@ static void set_schedule_objects(schedule_t* schedule, const char* csv_path) {
         }
 
         it = (amxc_htable_it_t*) calloc(1, sizeof(amxc_htable_it_t));
+        when_null_trace(it, exit, ERROR, "Could not allocate htable iterator");
         amxc_htable_insert(&schedule->schedule_objects, path, it);
     }
+    ret = true;
 
 exit:
     amxc_var_clean(&lpaths);
     amxc_var_clean(&paths);
     SAH_TRACEZ_OUT(ME);
+    return ret;
 }
 
 schedule_t* schedule_open(const char* csv_path, schedule_callback_t cb, void* userdata) {
@@ -178,13 +182,16 @@ schedule_t* schedule_open(const char* csv_path, schedule_callback_t cb, void* us
     schedule_t* ret = NULL;
 
     when_str_empty_trace(csv_path, exit, ERROR, "Empty path is given");
+    when_null_trace(cb, exit, ERROR, "Callback cannot be NULL");
 
     ret = (schedule_t*) calloc(1, sizeof(schedule_t));
     when_null_trace(ret, exit, ERROR, "Failed to allocate schedule_t");
-    when_null_trace(cb, exit, ERROR, "Callback cannot be NULL");
 
     amxc_htable_init(&ret->schedule_objects, 10);
-    set_schedule_objects(ret, csv_path);
+    if(!set_schedule_objects(ret, csv_path)) {
+        schedule_close(&ret);
+        goto exit;
+    }
     ret->global_status = SCHEDULE_STATUS_EMPTY;
     ret->cb = cb;
     ret->userdata = userdata;
