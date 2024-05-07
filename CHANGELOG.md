@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.2 - 2024-05-07(08:46:30 +0000)
+
+### Fixes
+
+- [libtr181-schedules] Better error handling when Schedules object is not found on the bus
+
 ## Release v0.1.1 - 2024-04-25(13:26:47 +0000)
 
 ### Other
