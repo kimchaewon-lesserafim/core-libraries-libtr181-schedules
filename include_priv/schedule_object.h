@@ -69,14 +69,15 @@ extern "C"
 // Represents Schedules.Schedule.{i} object
 typedef struct schedule_object {
     amxc_llist_it_t it;
-    char* path;
+    char* unterminated_path; // Path to a Schedules.Schedule.{i} object that is not terminated with a '.'
+                             // Example: Schedules.Schedule.5
     schedule_status_t status;
     amxb_subscription_t* watcher;
 } schedule_object_t;
 
-schedule_object_t* schedule_object_find(const char* path);
+schedule_object_t* schedule_object_find(const char* unterminated_path);
 
-int schedule_object_new(schedule_object_t** obj, const char* path);
+int schedule_object_new(schedule_object_t** obj, const char* unterminated_path);
 
 void schedule_object_delete(schedule_object_t* obj);
 

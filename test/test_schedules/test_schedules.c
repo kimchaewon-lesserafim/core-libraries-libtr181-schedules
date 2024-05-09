@@ -122,7 +122,7 @@ static char* create_object(const char* alias, bool enable, const char* day, cons
     object = amxd_object_findf(root_obj, "Schedule.[Alias == \"%s\"].", alias);
     assert_non_null(object);
 
-    path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED);
+    path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     amxd_trans_clean(&trans);
     return path;
 }
@@ -474,4 +474,33 @@ void test_no_datamodel(UNUSED void** state) {
 
     schedule_close(&scheduler);
     amxut_bus_handle_events();
+}
+
+void test_get_terminated_path(UNUSED void** state) {
+    char* result = NULL;
+
+    assert_null(get_terminated_path(NULL, false));
+    assert_null(get_terminated_path(NULL, true));
+    assert_null(get_terminated_path("", false));
+    assert_null(get_terminated_path("", true));
+
+    result = get_terminated_path("dsfljkladsjfl", false);
+    assert_string_equal(result, "dsfljkladsjfl");
+    free(result);
+
+    result = get_terminated_path("Device.IP.Interface.2", false);
+    assert_string_equal(result, "Device.IP.Interface.2");
+    free(result);
+
+    result = get_terminated_path("Device.IP.Interface.2", true);
+    assert_string_equal(result, "Device.IP.Interface.2.");
+    free(result);
+
+    result = get_terminated_path("Device.IP.Interface.2.", false);
+    assert_string_equal(result, "Device.IP.Interface.2");
+    free(result);
+
+    result = get_terminated_path("Device.IP.Interface.2.", true);
+    assert_string_equal(result, "Device.IP.Interface.2.");
+    free(result);
 }

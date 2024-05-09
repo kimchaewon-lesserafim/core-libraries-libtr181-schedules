@@ -73,47 +73,39 @@ static void subscription_changed_cb(UNUSED const char* const sig_name,
     amxc_var_t* status = NULL;
     schedule_object_t* obj = NULL;
     const char* new_status = NULL;
-    const char* path = NULL;
-    char* path_not_dotted = NULL;
-    int path_length = 0;
+    char* unterminated_path = NULL;
 
     when_null(data, exit);
-    path = GET_CHAR(data, "path");
+    unterminated_path = get_terminated_path(GET_CHAR(data, "path"), false);
     status = GETP_ARG(data, "parameters." STATUS);
     when_null(status, exit);
-    when_str_empty(path, exit);
+    when_str_empty(unterminated_path, exit);
 
-    path_not_dotted = strdup(path);
-    path_length = strlen(path_not_dotted);
-    if(path_not_dotted[path_length - 1] == '.') {
-        path_not_dotted[path_length - 1] = '\0';
-    }
-
-    obj = schedule_object_find(path_not_dotted);
-    when_null(obj, exit);
+    obj = schedule_object_find(unterminated_path);
+    when_null_trace(obj, exit, ERROR, "Could not find internal object for %s", unterminated_path);
 
     new_status = GET_CHAR(status, "to");
     when_str_empty(new_status, exit);
     obj->status = schedule_status_from_string(new_status);
-    SAH_TRACEZ_INFO(ME, "%s Changed to %s", path_not_dotted, new_status);
+    SAH_TRACEZ_INFO(ME, "%s Changed to %s", unterminated_path, new_status);
 
     // We have to recalculate the status for all schedule_t* objects that use this Schedule path
-    update_schedules(path_not_dotted);
+    update_schedules(unterminated_path);
 
 exit:
-    free(path_not_dotted);
+    free(unterminated_path);
     SAH_TRACEZ_OUT(ME);
 }
 
-schedule_object_t* schedule_object_find(const char* path) {
+schedule_object_t* schedule_object_find(const char* unterminated_path) {
     SAH_TRACEZ_IN(ME);
     schedule_object_t* obj = NULL;
 
-    when_str_empty_trace(path, exit, ERROR, "Given path is empty");
+    when_str_empty_trace(unterminated_path, exit, ERROR, "Given path is empty");
 
     amxc_llist_iterate(it, &schedule_objects) {
         obj = amxc_llist_it_get_data(it, schedule_object_t, it);
-        when_true(strcmp(path, obj->path) == 0, exit);
+        when_true(strcmp(unterminated_path, obj->unterminated_path) == 0, exit);
     }
     obj = NULL;
 
@@ -122,31 +114,26 @@ exit:
     return obj;
 }
 
-int schedule_object_new(schedule_object_t** obj, const char* path) {
+int schedule_object_new(schedule_object_t** obj, const char* unterminated_path) {
     SAH_TRACEZ_IN(ME);
     int res = -1;
     amxb_bus_ctx_t* ctx = amxb_be_who_has(SCHEDULES);
     const char* status = NULL;
-    amxc_string_t path_dot_ended;
     amxc_string_t changed_expression_str;
     const char* alias = NULL;
+    char* terminated_path = NULL;
     amxc_var_t ret;
 
     amxc_string_init(&changed_expression_str, 0);
 
-    amxc_string_init(&path_dot_ended, 0);
     amxc_var_init(&ret);
 
     when_null_trace(ctx, exit, ERROR, "Could not find " SCHEDULES " context");
-    when_str_empty_trace(path, exit, ERROR, "Empty path is given");
+    when_str_empty_trace(unterminated_path, exit, ERROR, "Empty path is given");
 
-    amxc_string_setf(&path_dot_ended, "%s", path);
-    if(strncmp(path + strlen(path) - 1, ".", 1) != 0) {
-        amxc_string_appendf(&path_dot_ended, ".");
-    }
-
-    res = amxb_get(ctx, amxc_string_get(&path_dot_ended, 0), 0, &ret, 5);
-    when_failed_trace(res, exit, ERROR, "Could not get object %s (%s)", path, amxd_status_string(res));
+    terminated_path = get_terminated_path(unterminated_path, true);
+    res = amxb_get(ctx, terminated_path, 0, &ret, 5);
+    when_failed_trace(res, exit, ERROR, "Could not get object %s (%s)", unterminated_path, amxd_status_string(res));
 
     *obj = (schedule_object_t*) calloc(1, sizeof(schedule_object_t));
     when_null_trace(*obj, exit, ERROR, "Failed to allocate schedule object");
@@ -165,15 +152,15 @@ int schedule_object_new(schedule_object_t** obj, const char* path) {
         goto exit;
     }
 
-    (*obj)->path = strdup(path);
+    (*obj)->unterminated_path = strdup(unterminated_path);
     (*obj)->status = schedule_status_from_string(status);
     amxc_llist_it_init(&(*obj)->it);
     amxc_llist_append(&schedule_objects, &(*obj)->it);
 
 exit:
+    free(terminated_path);
     amxc_var_clean(&ret);
     amxc_string_clean(&changed_expression_str);
-    amxc_string_clean(&path_dot_ended);
     SAH_TRACEZ_OUT(ME);
     return res;
 }
@@ -183,7 +170,7 @@ void schedule_object_delete(schedule_object_t* obj) {
     when_null(obj, exit);
     amxc_llist_it_take(&obj->it);
     amxb_subscription_delete(&(obj->watcher));
-    free(obj->path);
+    free(obj->unterminated_path);
     free(obj);
     obj = NULL;
 

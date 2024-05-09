@@ -59,7 +59,7 @@ extern "C"
 {
 #endif
 
-void update_schedules(const char* path);
+void update_schedules(const char* unterminated_path);
 void add_schedule_to_schedule_list(schedule_t* schedule);
 
 #ifdef __cplusplus

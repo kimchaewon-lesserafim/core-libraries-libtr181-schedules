@@ -92,11 +92,11 @@ void calculate_status(schedule_t* schedule) {
 
     amxc_htable_iterate(it, &schedule->schedule_objects) {
         schedule_object_t* obj = NULL;
-        const char* path = amxc_htable_it_get_key(it);
-        when_str_empty_trace(path, exit, ERROR, "Path not found");
+        const char* unterminated_path = amxc_htable_it_get_key(it);
+        when_str_empty_trace(unterminated_path, exit, ERROR, "Path not found");
 
-        obj = schedule_object_find(path);
-        when_null_trace(obj, exit, ERROR, "Schedule Object not found");
+        obj = schedule_object_find(unterminated_path);
+        when_null_trace(obj, exit, ERROR, "Schedule Object not found for path %s", unterminated_path);
         if(obj->status == SCHEDULE_STATUS_ACTIVE) {
             nr_active++;
         } else if(obj->status == SCHEDULE_STATUS_INACTIVE) {
@@ -156,17 +156,29 @@ static bool set_schedule_objects(schedule_t* schedule, const char* csv_path) {
     amxc_var_convert(&lpaths, &paths, AMXC_VAR_ID_LIST);
     amxc_var_for_each(amx_path, &lpaths) {
         const char* path = GET_CHAR(amx_path, NULL);
-        schedule_object_t* obj = schedule_object_find(path);
+        char* unterminated_path = get_terminated_path(path, false);
+        schedule_object_t* obj = NULL;
         amxc_htable_it_t* it = NULL;
 
+        obj = schedule_object_find(unterminated_path);
         if(obj == NULL) {
             // Create new schedule_object_t
-            when_failed_trace(schedule_object_new(&obj, path), exit, ERROR, "Could not create internal schedule_object");
+            int res = schedule_object_new(&obj, unterminated_path);
+            if(res != 0) {
+                free(unterminated_path);
+                SAH_TRACEZ_ERROR(ME, "Could not create internal schedule_object");
+                goto exit;
+            }
         }
 
         it = (amxc_htable_it_t*) calloc(1, sizeof(amxc_htable_it_t));
-        when_null_trace(it, exit, ERROR, "Could not allocate htable iterator");
-        amxc_htable_insert(&schedule->schedule_objects, path, it);
+        if(it == NULL) {
+            free(unterminated_path);
+            SAH_TRACEZ_ERROR(ME, "Could not allocate htable iterator");
+            goto exit;
+        }
+        amxc_htable_insert(&schedule->schedule_objects, unterminated_path, it);
+        free(unterminated_path);
     }
     ret = true;
 

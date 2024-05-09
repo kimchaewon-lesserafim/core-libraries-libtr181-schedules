@@ -76,12 +76,12 @@ void add_schedule_to_schedule_list(schedule_t* schedule) {
     SAH_TRACEZ_OUT(ME);
 }
 
-void update_schedules(const char* path) {
+void update_schedules(const char* unterminated_path) {
     SAH_TRACEZ_IN(ME);
     schedule_t* schedule = NULL;
     amxc_llist_iterate(it, &schedule_list) {
         schedule = amxc_llist_it_get_data(it, schedule_t, it);
-        if(amxc_htable_get(&schedule->schedule_objects, path) != NULL) {
+        if(amxc_htable_get(&schedule->schedule_objects, unterminated_path) != NULL) {
             calculate_status(schedule);
         }
     }

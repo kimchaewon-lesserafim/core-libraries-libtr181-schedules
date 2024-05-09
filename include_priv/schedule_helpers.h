@@ -64,6 +64,8 @@ extern "C"
 const char* schedule_status_to_string(schedule_status_t status);
 schedule_status_t schedule_status_from_string(const char* status);
 
+char* get_terminated_path(const char* path, bool terminate);
+
 #ifdef __cplusplus
 }
 #endif

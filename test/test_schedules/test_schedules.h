@@ -75,5 +75,6 @@ void test_csv_paths(void** state);
 void test_disable_schedules(void** state);
 void test_invalid_schedules(void** state);
 void test_no_datamodel(void** state);
+void test_get_terminated_path(void** state);
 
 #endif // __TEST_SCHEDULES_H__

@@ -93,3 +93,29 @@ exit:
     SAH_TRACEZ_OUT(ME);
     return c;
 }
+
+char* get_terminated_path(const char* path, bool terminate) {
+    char* altered_path = NULL;
+    bool path_is_terminated = false;
+
+    when_str_empty(path, exit);
+
+    path_is_terminated = strncmp(path + strlen(path) - 1, ".", 1) == 0;
+
+    if(terminate && !path_is_terminated) {
+        amxc_string_t path_dot_ended;
+        amxc_string_init(&path_dot_ended, 0);
+        amxc_string_setf(&path_dot_ended, "%s.", path);
+        altered_path = amxc_string_take_buffer(&path_dot_ended);
+        amxc_string_clean(&path_dot_ended);
+    } else if(!terminate && path_is_terminated) {
+        altered_path = strdup(path);
+        when_str_empty(altered_path, exit);
+        altered_path[strlen(path) - 1] = '\0';
+    } else {
+        altered_path = strdup(path);
+    }
+
+exit:
+    return altered_path;
+}
