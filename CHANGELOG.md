@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.3 - 2024-05-09(07:47:18 +0000)
+
+### Fixes
+
+-  Error in setting ScheduleRef DM for port forwarding, pinhole and port trigger DM
+
 ## Release v0.1.2 - 2024-05-07(08:46:30 +0000)
 
 ### Fixes
