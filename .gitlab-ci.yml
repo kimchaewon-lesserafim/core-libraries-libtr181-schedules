@@ -1,9 +1,7 @@
 variables:
-  PC_PACKAGE_DEPS: libamxc libamxp libamxd libamxo libamxb
-  TEST_DEPS: "libamxut amxb-dummy"
-  BUILD_TARGET: libtr181-schedules
-  PC_RUN_TEST: "on"
-  PC_AUTO_OPENSOURCE: "on"
+  PC_XC_WRT_DEFAULT: "on"
+  PC_UNIT_TESTS: "on"
+  PC_EXTRA_UNIT_TEST_DEPS: "libamxut mod-amxb-dummy"
 
 include:
-  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
+  - remote: 'https://gitlab.com/prpl-foundation/tooling/yml-templates/raw/main/.component-pipeline.yml'
