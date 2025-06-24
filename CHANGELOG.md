@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.4 - 2025-06-24(17:13:37 +0000)
+
+### Other
+
+- adapt synt to prpl-foundation
+- [lib-tr181-schedules] Rename Config option
+
 ## Release v0.1.3 - 2024-05-09(07:47:18 +0000)
 
 ### Fixes
