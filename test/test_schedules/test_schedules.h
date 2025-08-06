@@ -69,6 +69,7 @@ int test_teardown(void** state);
 
 void test_existing_object(void** state);
 void test_new_object(void** state);
+void test_named_object(void** state);
 void test_overlap(void** state);
 void test_adjacent(void** state);
 void test_csv_paths(void** state);

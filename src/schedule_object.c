@@ -74,14 +74,23 @@ static void subscription_changed_cb(UNUSED const char* const sig_name,
     schedule_object_t* obj = NULL;
     const char* new_status = NULL;
     char* unterminated_path = NULL;
+    char* object_path = NULL;
 
     when_null(data, exit);
+    object_path = get_terminated_path(GET_CHAR(data, "object"), false);
     unterminated_path = get_terminated_path(GET_CHAR(data, "path"), false);
     status = GETP_ARG(data, "parameters." STATUS);
     when_null(status, exit);
     when_str_empty(unterminated_path, exit);
+    when_str_empty(object_path, exit);
 
     obj = schedule_object_find(unterminated_path);
+    if(obj == NULL) {
+        SAH_TRACEZ_INFO(ME, "Could not find internal object for %s, trying with named path %s", unterminated_path, object_path);
+        obj = schedule_object_find(object_path);
+        free(unterminated_path);
+        unterminated_path = strdup(object_path);
+    }
     when_null_trace(obj, exit, ERROR, "Could not find internal object for %s", unterminated_path);
 
     new_status = GET_CHAR(status, "to");
@@ -94,6 +103,7 @@ static void subscription_changed_cb(UNUSED const char* const sig_name,
 
 exit:
     free(unterminated_path);
+    free(object_path);
     SAH_TRACEZ_OUT(ME);
 }
 

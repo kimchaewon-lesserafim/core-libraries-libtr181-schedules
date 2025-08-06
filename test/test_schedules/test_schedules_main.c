@@ -79,6 +79,7 @@ int main(void) {
         cmocka_unit_test(test_disable_schedules),
         cmocka_unit_test(test_invalid_schedules),
         cmocka_unit_test(test_get_terminated_path),
+        cmocka_unit_test(test_named_object),
     };
 
     const struct CMUnitTest no_dm_tests[] = {

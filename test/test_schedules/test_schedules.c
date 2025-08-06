@@ -254,6 +254,69 @@ void test_new_object(UNUSED void** state) {
     free(path);
 }
 
+void test_named_object(UNUSED void** state) {
+    schedule_t* scheduler = NULL;
+    void* userdata = (void*) "TEST7";
+    amxd_object_t* schedule_object = NULL;
+    amxd_trans_t trans;
+    const char* alias = "object7";
+    bool enable = false;
+    const char* day = "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday";
+    const char* start_time = "";
+    char* object_alias = NULL;
+    uint32_t duration = 0;
+    bool inverse = false;
+    char* path = NULL;
+
+    path = create_object(alias, enable, day, start_time, duration, inverse);
+
+    schedule_object = amxd_dm_findf(amxut_bus_dm(), "Schedules.Schedule.7.");
+    assert_non_null(schedule_object);
+    object_alias = amxd_object_get_value(cstring_t, schedule_object, "Alias", NULL);
+    assert_string_equal(object_alias, alias);
+    free(object_alias);
+    free(path);
+
+    path = amxd_object_get_path(schedule_object, AMXD_OBJECT_NAMED);
+
+    expect_function_call(status_update);
+    expect_value(status_update, new_status, SCHEDULE_STATUS_DISABLED);
+    expect_value(status_update, userdata, userdata);
+    scheduler = schedule_open(path, status_update, userdata);
+    assert_non_null(scheduler);
+    assert_int_equal(amxc_htable_size(&scheduler->schedule_objects), 1);
+
+
+    expect_function_call(status_update);
+    expect_value(status_update, new_status, SCHEDULE_STATUS_ERROR);
+    expect_value(status_update, userdata, userdata);
+    set_status(schedule_object, "Error");
+    amxut_bus_handle_events();
+
+    expect_function_call(status_update);
+    expect_value(status_update, new_status, SCHEDULE_STATUS_INACTIVE);
+    expect_value(status_update, userdata, userdata);
+    set_status(schedule_object, "Inactive");
+    amxut_bus_handle_events();
+
+    expect_function_call(status_update);
+    expect_value(status_update, new_status, SCHEDULE_STATUS_STACK_DISABLED);
+    expect_value(status_update, userdata, userdata);
+    set_status(schedule_object, "StackDisabled");
+    amxut_bus_handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Schedules.Schedule");
+    amxd_trans_del_inst(&trans, 0, alias);
+    assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
+    amxut_bus_handle_events();
+
+    amxd_trans_clean(&trans);
+
+    schedule_close(&scheduler);
+    free(path);
+}
+
 void test_overlap(UNUSED void** state) {
     schedule_t* scheduler = NULL;
     void* userdata = (void*) "TEST2";
