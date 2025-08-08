@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.0 - 2025-08-08(11:46:16 +0000)
+
+### Other
+
+- [libschedules] Add support for named instances
+
 ## Release v0.1.4 - 2025-06-24(17:13:37 +0000)
 
 ### Other

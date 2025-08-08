@@ -1,3 +1,9 @@
+libtr181-schedules (0.2.0) unstable; urgency=medium
+
+  * [lib_schedules] Add support for named instances
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 08 Aug 2025 11:46:16 +0000
+
 libtr181-schedules (0.1.4) unstable; urgency=medium
 
   * adapt synt to prpl-foundation
